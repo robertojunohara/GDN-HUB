@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GDN-HUB - Pessoas</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 32px 16px;
+      background-color: #0b1f4d;
+      font-family: Arial, sans-serif;
+      box-sizing: border-box;
+    }
+
+    .container {
+      width: min(900px, 100%);
+      background: rgba(255, 255, 255, 0.95);
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    h1 {
+      margin: 0 0 16px;
+      font-size: 20px;
+      color: #1a1a1a;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e5e5e5;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    th {
+      background: #143a8a;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      background: #143a8a;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .msg {
+      margin: 0;
+      font-size: 13px;
+      color: #1b3d8f;
+    }
+
+    .msg.error { color: #b00020; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Lista de Pessoas</h1>
+
+    <table aria-label="Tabela de pessoas">
+      <thead>
+        <tr>
+          <th style="width: 90px;">ID</th>
+          <th>Nome</th>
+          <th>Sobrenome</th>
+        </tr>
+      </thead>
+      <tbody id="pessoasBody">
+        <tr>
+          <td colspan="3">Carregando...</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="toolbar">
+      <p id="msg" class="msg" aria-live="polite"></p>
+      <button class="btn" id="btnVoltar" type="button">VOLTAR</button>
+    </div>
+  </div>
+
+  <script>
+    const tbody = document.getElementById("pessoasBody");
+    const msg = document.getElementById("msg");
+    const btnVoltar = document.getElementById("btnVoltar");
+
+    function setMsg(text, type) {
+      msg.textContent = text || "";
+      msg.className = "msg " + (type || "");
+    }
+
+    // Escapa caracteres básicos para evitar quebrar HTML / XSS
+    function escapeHtml(value) {
+      const s = String(value ?? "");
+
+      // Usar apenas aspas simples nas strings para evitar quebrar o JS por auto-formatters/plugins
+      const AMP = '&';
+      const LT = '<';
+      const GT = '>';
+      const QUOT = '"';
+      const APOS = '&#039;';
+
+      return s
+        .replace(/&/g, AMP)
+        .replace(/</g, LT)
+        .replace(/>/g, GT)
+        .replace(/"/g, QUOT)
+        .replace(/'/g, APOS);
+    }
+
+    function renderRows(rows) {
+      if (!rows || rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3">Nenhum registro encontrado.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td>${r.id}</td>
+          <td>${escapeHtml(r.nome)}</td>
+          <td>${escapeHtml(r.sobrenome)}</td>
+        </tr>
+      `).join("");
+    }
+
+    async function loadPessoas() {
+      setMsg("Carregando dados...", "");
+      try {
+        const res = await fetch("http://127.0.0.1:5000/api/pessoas");
+        const data = await res.json().catch(() => []);
+
+        if (!res.ok) {
+          setMsg("Erro ao buscar pessoas.", "error");
+          renderRows([]);
+          return;
+        }
+
+        renderRows(data);
+        setMsg(`Total: ${data.length}`, "");
+      } catch (e) {
+        setMsg("Não foi possível conectar ao backend (Flask).", "error");
+        renderRows([]);
+      }
+    }
+
+    btnVoltar.addEventListener("click", () => {
+      window.location.href = "/";
+    });
+
+    loadPessoas();
+  </script>
+</body>
+</html>

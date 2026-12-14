@@ -124,8 +124,8 @@
           return;
         }
 
-        showMessage("Salvo com sucesso!", "success");
-        form.reset();
+        // Após salvar, vai para a tela de listagem
+        window.location.href = "/pessoas";
       } catch (err) {
         showMessage("Não foi possível conectar ao backend (Flask).", "error");
       }

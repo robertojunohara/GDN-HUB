@@ -1,20 +1,22 @@
 {
   "files": {
-    "code": [],
+    "code": [
+      "backend/app.py"
+    ],
     "document": [],
     "paper": [],
     "image": [],
     "video": []
   },
-  "total_files": 0,
-  "total_words": 0,
+  "total_files": 1,
+  "total_words": 151,
   "needs_graph": false,
-  "warning": "Corpus is ~0 words - fits in a single context window. You may not need a graph.",
+  "warning": "Corpus is ~151 words - fits in a single context window. You may not need a graph.",
   "skipped_sensitive": [],
   "graphifyignore_patterns": 52,
   "git": {
     "source_owner": "git",
-    "source_hash": "a57a9cc09057d9760381703bdb05e03cc1482b4b",
+    "source_hash": "46a09e32545cf2ddfc1495eca8971ec783cbe26f",
     "branches": [
       "main"
     ],
@@ -27,9 +29,9 @@
     "source": "configured-default",
     "root": ".",
     "git_root": ".",
-    "head": "a57a9cc09057d9760381703bdb05e03cc1482b4b",
+    "head": "46a09e32545cf2ddfc1495eca8971ec783cbe26f",
     "candidate_count": null,
-    "included_count": 0,
+    "included_count": 1,
     "excluded_untracked_count": 0,
     "excluded_ignored_count": 0,
     "excluded_sensitive_count": 0,
