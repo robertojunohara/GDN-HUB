@@ -1,4 +1,4 @@
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 import sqlite3
 from pathlib import Path
@@ -8,6 +8,11 @@ DB_PATH = APP_DIR / "gdn_hub.db"
 
 app = Flask(__name__)
 CORS(app)
+
+
+@app.get("/")
+def index():
+    return send_from_directory(APP_DIR.parent, "index.html")
 
 
 def get_conn():

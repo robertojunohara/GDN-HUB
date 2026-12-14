@@ -23,6 +23,8 @@ python app.py
 
 O backend sobe em: `http://127.0.0.1:5000`
 
+Ao acessar esse endereço, o Flask serve a página `index.html` da raiz do projeto.
+
 ## Endpoint
 
 ### POST /submit
