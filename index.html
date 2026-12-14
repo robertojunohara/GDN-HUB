@@ -42,19 +42,94 @@
       font-size: 14px;
       box-sizing: border-box;
     }
+
+    .btn-submit {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background: #143a8a;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .form-msg {
+      margin: 12px 0 0;
+      font-size: 13px;
+    }
+
+    .form-msg.error { color: #b00020; }
+    .form-msg.success { color: #0b6b2f; }
+    .form-msg.info { color: #1b3d8f; }
   </style>
 </head>
 <body>
-  <form class="form-container">
+  <form class="form-container" id="cadastroForm">
     <div class="field-group">
       <label for="nome">Nome</label>
-      <input type="text" id="nome" name="nome" placeholder="Digite seu nome">
+      <input type="text" id="nome" name="nome" placeholder="Digite seu nome" minlength="3" required>
     </div>
 
     <div class="field-group">
       <label for="sobrenome">Sobrenome</label>
-      <input type="text" id="sobrenome" name="sobrenome" placeholder="Digite seu sobrenome">
+      <input type="text" id="sobrenome" name="sobrenome" placeholder="Digite seu sobrenome" minlength="3" required>
     </div>
+
+    <button type="submit" class="btn-submit">SUBMIT</button>
+    <p id="formMsg" class="form-msg" aria-live="polite"></p>
   </form>
+
+  <script>
+    const form = document.getElementById("cadastroForm");
+    const nomeInput = document.getElementById("nome");
+    const sobrenomeInput = document.getElementById("sobrenome");
+    const msg = document.getElementById("formMsg");
+
+    function showMessage(text, type) {
+      msg.textContent = text;
+      msg.className = "form-msg " + (type || "");
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const nome = (nomeInput.value || "").trim();
+      const sobrenome = (sobrenomeInput.value || "").trim();
+
+      if (nome.length < 3 || sobrenome.length < 3) {
+        showMessage("Nome e Sobrenome precisam ter pelo menos 3 caracteres.", "error");
+        return;
+      }
+
+      showMessage("Enviando...", "info");
+
+      try {
+        const res = await fetch("http://127.0.0.1:5000/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ nome, sobrenome })
+        });
+
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+          showMessage(data.error || "Erro ao salvar.", "error");
+          return;
+        }
+
+        showMessage("Salvo com sucesso!", "success");
+        form.reset();
+      } catch (err) {
+        showMessage("Não foi possível conectar ao backend (Flask).", "error");
+      }
+    });
+  </script>
 </body>
 </html>
